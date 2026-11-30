@@ -1,16 +1,11 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { getInterAccessToken } from "./_shared/interClient";
-
-function setCors(res: VercelResponse) {
-  res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader("Access-Control-Allow-Methods", "GET, OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
-}
+import { autorizado } from "./_shared/interPagamentoClient";
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
-  setCors(res);
-  if (req.method === "OPTIONS") {
-    res.status(200).end();
+  // Sem CORS: chamada so servidor-a-servidor pelas edges do Supabase, com x-bridge-secret.
+  if (!autorizado(req)) {
+    res.status(401).json({ erro: "nao autorizado" });
     return;
   }
   try {
